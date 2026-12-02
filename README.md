@@ -1,16 +1,24 @@
-To install dependencies:
+## Run with Docker Compose
+
+Start the API and MySQL database:
 
 ```sh
-bun install
+sudo docker compose up -d
 ```
 
-To run:
+The API is available at `http://localhost:5500`. The database is initialized and Prisma migrations are applied automatically. No `.env` file is required for local startup. Set `MYSQL_PASSWORD`, `JWT_SECRET`, and integration keys such as `MIDTRANS_CLIENT_KEY`, `MIDTRANS_SERVER_KEY`, and `LOCATIONIQ_API_KEY` in `.env` when needed.
+
+To stop the services:
 
 ```sh
-bun run dev
+sudo docker compose down
 ```
 
-open http://localhost:3000
+To remove the database volume as well (this permanently deletes local database data):
+
+```sh
+sudo docker compose down -v
+```
 
 ## Dashboard API Documentation
 

@@ -2,11 +2,9 @@ import type { MiddlewareHandler } from "hono";
 import { verify } from "hono/jwt";
 
 export const verifyToken: MiddlewareHandler = async (c, next) => {
-  const header =
-    c.req.header("Authorization") || c.req.header("authorization") || "";
-  const token = header.startsWith("Bearer ")
-    ? header.slice(7).trim()
-    : header.trim();
+  const header = c.req.header("Authorization") || "";
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  const token = match?.[1]?.trim() || "";
 
   if (!token) {
     return c.json({ message: "Unauthenticated." }, 401);
@@ -21,12 +19,13 @@ export const verifyToken: MiddlewareHandler = async (c, next) => {
     const userId =
       typeof rawUserId === "number"
         ? rawUserId
-        : typeof rawUserId === "string" && /^\\d+$/.test(rawUserId)
+        : typeof rawUserId === "string" && /^\d+$/.test(rawUserId)
           ? Number(rawUserId)
           : null;
     const role = claims.role;
 
     if (
+      typeof userId !== "number" ||
       !Number.isSafeInteger(userId) ||
       (role !== "user" && role !== "admin")
     ) {
@@ -38,7 +37,10 @@ export const verifyToken: MiddlewareHandler = async (c, next) => {
 
     await next();
   } catch (error) {
-    console.error("JWT verification failed:", error);
+    console.error(
+      "JWT verification failed:",
+      error instanceof Error ? error.message : error,
+    );
     return c.json({ message: "Invalid token" }, 401);
   }
 };

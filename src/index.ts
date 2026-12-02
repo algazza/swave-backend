@@ -19,6 +19,8 @@ import {
 const port = process.env.PORT || 3000;
 const app = new Hono();
 
+app.get("/", (c) => c.json({ message: "Swave API is running" }));
+
 app.use(
   "*",
   cors({
@@ -26,7 +28,7 @@ app.use(
     credentials: true,
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
-  })
+  }),
 );
 app.use("/images/*", serveStatic({ root: "./" }));
 

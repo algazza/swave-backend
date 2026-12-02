@@ -8,7 +8,7 @@ RUN bun install
 
 COPY . .
 
-RUN bunx --bun prisma generate
+RUN DATABASE_URL="mysql://root:build-only@db:3306/db_swave" bunx --bun prisma generate
 
 RUN chown -R app:app /app
 USER app
